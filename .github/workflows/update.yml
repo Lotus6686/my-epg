@@ -5,6 +5,10 @@ on:
     - cron: '0 */12 * * *'
   workflow_dispatch:
 
+concurrency:
+  group: update-epg
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -17,16 +21,15 @@ jobs:
         with:
           python-version: '3.11'
       - run: python merge.py
-      - run: |
+      - name: Commit and push changes
+        run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
           git add Israel.xml Israel.xml.gz
-          git commit -m "Auto update EPG" || exit 0
-          git push
-
-      - name: Keep repository active
-        run: |
-          if [ "$(date +%d)" == "01" ]; then
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto update EPG"
+            git push
+          elif [ "$(date +%d)" == "01" ]; then
             git commit --allow-empty -m "Keep workflow active"
             git push
           fi
