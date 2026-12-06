@@ -23,8 +23,3 @@ jobs:
           git add Israel.xml.gz
           git commit -m "Auto update EPG" || exit 0
           git push
-      - name: Keepalive Workflow
-        uses: gautamkrishnar/keepalive-workflow@v2
-        with:
-          commit_message: "Keep workflow active"
-          time_elapsed: 45
