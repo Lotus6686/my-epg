@@ -3,8 +3,8 @@ import gzip
 import xml.etree.ElementTree as ET
 
 def get_xml_root(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-    with urllib.request.urlopen(req) as response:
+    req = urllib.request.Request(url, headers={'User-Agent': 'TiviMate/4.7.0'})
+    with urllib.request.urlopen(req, timeout=30) as response:
         data = response.read()
         if url.endswith('.gz') or data[:2] == b'\x1f\x8b':
             data = gzip.decompress(data)
@@ -13,7 +13,6 @@ def get_xml_root(url):
 url1 = "http://af-stream.com"
 url2 = "https://open-epg.com"
 
-# רשימת מזהי הערוצים (Channel IDs) שתרצה לקחת מתוך הקישור הראשון בלבד
 allowed_channels_url1 = {
     "animal-planet-il-hd",
     "nature-channel-il-hd",
@@ -150,9 +149,8 @@ root1 = get_xml_root(url1)
 root2 = get_xml_root(url2)
 
 merged_root = ET.Element("tv")
-added_channels = set() # מעקב למניעת כפילויות
+added_channels = set()
 
-# 1. הוספת הערוצים והתוכניות המסוננים מהקישור הראשון (עדיפות ראשונה)
 for elem in root1:
     if elem.tag == 'channel':
         cid = elem.get('id')
@@ -163,7 +161,6 @@ for elem in root1:
         if elem.get('channel') in allowed_channels_url1:
             merged_root.append(elem)
 
-# 2. הוספת הקישור השני במלואו (רק לערוצים שעדיין לא נוספו מהקישור הראשון)
 for elem in root2:
     if elem.tag == 'channel':
         cid = elem.get('id')
@@ -174,7 +171,6 @@ for elem in root2:
         if elem.get('channel') not in allowed_channels_url1:
             merged_root.append(elem)
 
-# המרת הנתונים לטקסט ושמירה כקובץ מכווץ בשם Israel.xml.gz
 xml_bytes = ET.tostring(merged_root, encoding="utf-8", xml_declaration=True)
 with gzip.open("Israel.xml.gz", "wb") as f:
     f.write(xml_bytes)
