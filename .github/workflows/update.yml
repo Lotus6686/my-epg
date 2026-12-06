@@ -20,7 +20,7 @@ jobs:
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add Israel.xml.gz
+          git add Israel.xml Israel.xml.gz
           git commit -m "Auto update EPG" || exit 0
           git push
 
