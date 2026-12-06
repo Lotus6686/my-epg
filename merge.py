@@ -10,8 +10,8 @@ def get_xml_root(url):
             data = gzip.decompress(data)
         return ET.fromstring(data)
 
-url1 = "http://bethoven.af-stream.com:8080/epg.xml.gz"
-url2 = "https://www.open-epg.com/files/israel.xml.gz"
+url1 = "http://af-stream.com"
+url2 = "https://open-epg.com"
 
 # רשימת מזהי הערוצים (Channel IDs) שתרצה לקחת מתוך הקישור הראשון בלבד
 allowed_channels_url1 = {
@@ -77,7 +77,7 @@ allowed_channels_url1 = {
     "sport5-max-il-hd",
     "one-hd-il",
     "one2-hd-il",
-    "one-doco-il-hd"
+    "one-doco-il-hd",
     "sport6-il-hd",
     "eurosport1-il-hd",
     "eurosport2-il-hd",
@@ -139,12 +139,11 @@ allowed_channels_url1 = {
     "yamtihoni-il",
     "yam-tichoni-plus-hd",
     "mediterranean-movie-channel-il-hd",
-   "mediterranean-movie-channel2-il-hd",
+    "mediterranean-movie-channel2-il-hd",
     "indian-series-il-hd",
     "indian-series2-il-hd",
     "hot-bollywood-il",
-    "bollywood-classic-il-hd",
-    
+    "bollywood-classic-il-hd"
 }
 
 root1 = get_xml_root(url1)
@@ -172,11 +171,12 @@ for elem in root2:
             merged_root.append(elem)
             added_channels.add(cid)
     elif elem.tag == 'programme':
-        # מוסיף תוכניות רק אם הערוץ לא נלקח כבר מהקישור הראשון
         if elem.get('channel') not in allowed_channels_url1:
             merged_root.append(elem)
 
-# המרת הנתונים לטקסט ושמירה כקובץ מכווץ (.xml.gz)
+# המרת הנתונים לטקסט ושמירה כקובץ מכווץ בשם Israel.xml.gz
 xml_bytes = ET.tostring(merged_root, encoding="utf-8", xml_declaration=True)
-with gzip.open("Israel_epg.xml.gz", "wb") as f:
+with gzip.open("Israel.xml.gz", "wb") as f:
     f.write(xml_bytes)
+
+print("Done!")
