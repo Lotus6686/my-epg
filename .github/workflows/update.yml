@@ -14,6 +14,6 @@ jobs:
       - run: |
           git config user.name "GitHub Action"
           git config user.email "action@github.com"
-          git add merged_epg.xml.gz
+          git add israel_epg.xml.gz
           git commit -m "Update EPG" || exit 0
           git push
