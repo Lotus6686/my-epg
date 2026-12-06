@@ -178,5 +178,5 @@ for elem in root2:
 
 # המרת הנתונים לטקסט ושמירה כקובץ מכווץ (.xml.gz)
 xml_bytes = ET.tostring(merged_root, encoding="utf-8", xml_declaration=True)
-with gzip.open("merged_epg.xml.gz", "wb") as f:
+with gzip.open("Israel_epg.xml.gz", "wb") as f:
     f.write(xml_bytes)
