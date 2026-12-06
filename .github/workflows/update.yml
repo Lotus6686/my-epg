@@ -23,3 +23,10 @@ jobs:
           git add Israel.xml.gz
           git commit -m "Auto update EPG" || exit 0
           git push
+
+      - name: Keep repository active
+        run: |
+          if [ "$(date +%d)" == "01" ]; then
+            git commit --allow-empty -m "Keep workflow active"
+            git push
+          fi
