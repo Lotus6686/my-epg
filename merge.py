@@ -10,8 +10,8 @@ def get_xml_root(url):
             data = gzip.decompress(data)
         return ET.fromstring(data)
 
-url1 = "http://af-stream.com"
-url2 = "https://open-epg.com"
+url1 = "http://bethoven.af-stream.com:8080/epg.xml.gz"
+url2 = "https://www.open-epg.com/files/israel.xml.gz"
 
 allowed_channels_url1 = {
     "animal-planet-il-hd",
