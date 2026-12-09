@@ -6,7 +6,7 @@ from datetime import datetime, timezone, timedelta
 
 def get_xml_root(url):
     try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'TiviMate/4.7.0'})
+        req = urllib.request.Request(url, headers={'User-Agent': 'TiviMate/5.1.6'})
         with urllib.request.urlopen(req, timeout=45) as response:
             data = response.read()
             if url.endswith('.gz') or data[:2] == b'\x1f\x8b':
