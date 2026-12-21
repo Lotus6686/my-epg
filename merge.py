@@ -5,6 +5,8 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 
 def get_xml_root(url):
+    if not url:
+        return None
     try:
         req = urllib.request.Request(url, headers={'User-Agent': 'TiviMate/5.1.6'})
         with urllib.request.urlopen(req, timeout=45) as response:
@@ -40,6 +42,7 @@ def is_programme_valid(stop_str, cutoff_dt):
 
 url1 = "http://bethoven.af-stream.com:8080/epg.xml.gz"
 url2 = "https://www.open-epg.com/files/israel.xml.gz"
+url3 = "https://epg.team/1.3.xml.gz?pkg=482"
 
 allowed_channels_url1 = {
     "animal-planet-il-hd", "nature-channel-il-hd", "yes-natgeo-wild-il-hd",
@@ -83,18 +86,46 @@ allowed_channels_url1 = {
     "indian-series2-il-hd", "hot-bollywood-il", "bollywood-classic-il-hd"
 }
 
+allowed_channels_url2 = {
+    "finance.il", "channel11.il", "channel12.il", "channel13.il", "channel14.il",
+    "i24hebrew.il", "music24.il", "music.il", "norfesh.il", "reality.il",
+    "foody.il", "history.il", "hidabrot.il", "dramaspain1.il", "dramaspain2.il",
+    "israelcinema.il", "vamos.il", "vivatelanovela.il", "vivainstanbul.il",
+    "yamtichoni2.il", "bigbrother.il", "freetvcomedyseries.il",
+    "freetvdramaseries.il", "freetvdoco.il", "freetvfood.il", "freetvlifestyle.il",
+    "freetvglobal.il", "freetv10stars.il", "freetvfactionmovies.il",
+    "freetvdramamovies.il", "freetvcomedymovies.il", "freetvfamilymovies.il",
+    "freetvromancemovies.il", "freetvfeelgoodmovies.il", "freetvhorrormovies.il",
+    "freetvsuspensemovies.il", "freetvisraelimovies.il", "greatcountry.il",
+    "sabrimaranan.il", "kiryoki.il", "aplus.il", "childhood.il",
+    "childhoodsongs.il", "jimjam.il", "junior.il", "kids.il", "kaneducation.il",
+    "logi.il", "stars.il", "fomo.il", "wonder.il", "yoyo.il",
+    "celcomactionmovies.il", "celcomcomedymovies.il", "celcomdramamovies.il",
+    "celcomfamilymovies.il", "celcomkids.il", "celcomseries.il", "celcomdoco.il",
+    "one.il", "one1.il", "one2.il", "onedoco.il", "oneedge.il", "sport1.il",
+    "sport2.il", "sport3.il", "sport4.il", "sport5hd.il", "sport54k.il",
+    "sport5plus.il", "sport5gold.il", "sport5live.il", "sport5stars.il",
+    "sport5max.il"
+}
+
+allowed_channels_url3 = {
+    "ch2494", "ch4035", "ch1183", "ch2614", "ch2031", "ch3908"
+}
+
 root1 = get_xml_root(url1)
 root2 = get_xml_root(url2)
+root3 = get_xml_root(url3)
 cached_root = load_existing_xml("Israel.xml.gz")
 
-if root1 is None and root2 is None:
-    raise RuntimeError("Both EPG sources failed to download!")
+if root1 is None and root2 is None and root3 is None:
+    raise RuntimeError("All EPG sources failed to download!")
 
 now_utc = datetime.now(timezone.utc)
 now_str = now_utc.strftime("%Y%m%d%H%M%S +0000")
 
 cutoff_url1 = now_utc - timedelta(days=7)
 cutoff_url2 = now_utc - timedelta(hours=2)
+cutoff_url3 = now_utc - timedelta(hours=2)
 
 merged_root = ET.Element("tv", {
     "date": now_str,
@@ -103,10 +134,11 @@ merged_root = ET.Element("tv", {
 
 added_channels = set()
 url1_added_channels = set()
+url2_added_channels = set()
+url3_added_channels = set()
 channels_elements = []
 programmes_map = {}
 
-# 1. טעינת היסטוריית תוכניות מהמטמון עבור מקור 1 (עד 7 ימים אחורה)
 if cached_root is not None:
     for elem in cached_root:
         if elem.tag == 'programme':
@@ -115,7 +147,6 @@ if cached_root is not None:
                 key = (cid, elem.get('start', ''))
                 programmes_map[key] = elem
 
-# 2. עיבוד מקור 1 (ערוצים נבחרים בלבד)
 if root1 is not None:
     for elem in root1:
         if elem.tag == 'channel':
@@ -130,7 +161,6 @@ if root1 is not None:
                 key = (cid, elem.get('start', ''))
                 programmes_map[key] = elem
 
-# 3. גיבוי הגדרות ערוצים מהמטמון אם מקור 1 נכשל
 if root1 is None and cached_root is not None:
     for elem in cached_root:
         if elem.tag == 'channel':
@@ -140,17 +170,34 @@ if root1 is None and cached_root is not None:
                 added_channels.add(cid)
                 url1_added_channels.add(cid)
 
-# 4. עיבוד מקור 2 (מלא)
 if root2 is not None:
     for elem in root2:
         if elem.tag == 'channel':
             cid = elem.get('id')
-            if cid not in added_channels:
+            if cid in allowed_channels_url2 and cid not in added_channels:
                 channels_elements.append(elem)
                 added_channels.add(cid)
+                url2_added_channels.add(cid)
         elif elem.tag == 'programme':
             cid = elem.get('channel')
-            if cid not in url1_added_channels and is_programme_valid(elem.get('stop'), cutoff_url2):
+            if cid in allowed_channels_url2 and cid not in url1_added_channels and is_programme_valid(elem.get('stop'), cutoff_url2):
+                key = (cid, elem.get('start', ''))
+                programmes_map[key] = elem
+
+if root3 is not None:
+    for elem in root3:
+        if elem.tag == 'channel':
+            cid = elem.get('id')
+            if cid in allowed_channels_url3 and cid not in added_channels:
+                channels_elements.append(elem)
+                added_channels.add(cid)
+                url3_added_channels.add(cid)
+        elif elem.tag == 'programme':
+            cid = elem.get('channel')
+            if (cid in allowed_channels_url3 and 
+                cid not in url1_added_channels and 
+                cid not in url2_added_channels and 
+                is_programme_valid(elem.get('stop'), cutoff_url3)):
                 key = (cid, elem.get('start', ''))
                 programmes_map[key] = elem
 
@@ -174,4 +221,4 @@ with open("Israel.xml", "wb") as f:
 with gzip.open("Israel.xml.gz", "wb") as f:
     f.write(xml_bytes)
 
-print(f"Done! Merged {len(channels_elements)} channels (from url1/cache: {len(url1_added_channels)}) and {len(programmes_elements)} programmes.")
+print(f"Done! Merged {len(channels_elements)} channels (url1/cache: {len(url1_added_channels)}, url2: {len(url2_added_channels)}, url3: {len(url3_added_channels)}) and {len(programmes_elements)} programmes.")
