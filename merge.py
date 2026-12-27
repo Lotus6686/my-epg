@@ -109,7 +109,7 @@ allowed_channels_url2 = {
 }
 
 allowed_channels_url3 = {
-    "ch2494", "ch4035", "ch1183", "ch2614", "ch2031", "ch3908"
+    "ch2494", "ch4035", "ch1183", "ch2614", "ch2031", "ch3908", "ch4054", "ch1143"
 }
 
 root1 = get_xml_root(url1)
@@ -125,7 +125,7 @@ now_str = now_utc.strftime("%Y%m%d%H%M%S +0000")
 
 cutoff_url1 = now_utc - timedelta(days=7)
 cutoff_url2 = now_utc - timedelta(hours=2)
-cutoff_url3 = now_utc - timedelta(hours=2)
+cutoff_url3 = now_utc - timedelta(days=7)
 
 merged_root = ET.Element("tv", {
     "date": now_str,
@@ -144,6 +144,9 @@ if cached_root is not None:
         if elem.tag == 'programme':
             cid = elem.get('channel')
             if cid in allowed_channels_url1 and is_programme_valid(elem.get('stop'), cutoff_url1):
+                key = (cid, elem.get('start', ''))
+                programmes_map[key] = elem
+            elif cid in allowed_channels_url3 and is_programme_valid(elem.get('stop'), cutoff_url3):
                 key = (cid, elem.get('start', ''))
                 programmes_map[key] = elem
 
@@ -200,6 +203,15 @@ if root3 is not None:
                 is_programme_valid(elem.get('stop'), cutoff_url3)):
                 key = (cid, elem.get('start', ''))
                 programmes_map[key] = elem
+
+if root3 is None and cached_root is not None:
+    for elem in cached_root:
+        if elem.tag == 'channel':
+            cid = elem.get('id')
+            if cid in allowed_channels_url3 and cid not in added_channels:
+                channels_elements.append(elem)
+                added_channels.add(cid)
+                url3_added_channels.add(cid)
 
 programmes_elements = list(programmes_map.values())
 
