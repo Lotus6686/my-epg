@@ -97,7 +97,7 @@ allowed_channels_url2 = {
     "freetvdramamovies.il", "freetvcomedymovies.il", "freetvfamilymovies.il",
     "freetvromancemovies.il", "freetvfeelgoodmovies.il", "freetvhorrormovies.il",
     "freetvsuspensemovies.il", "freetvisraelimovies.il", "greatcountry.il",
-    "sabrimaranan.il", "kiryoki.il", "aplus.il", "childhood.il",
+    "sabrimaranan.il", "kiryoki.il", "aplus.il", "baby.il", "childhood.il",
     "childhoodsongs.il", "jimjam.il", "junior.il", "kids.il", "kaneducation.il",
     "logi.il", "stars.il", "fomo.il", "wonder.il", "yoyo.il",
     "celcomactionmovies.il", "celcomcomedymovies.il", "celcomdramamovies.il",
